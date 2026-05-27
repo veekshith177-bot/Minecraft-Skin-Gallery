@@ -13,7 +13,7 @@
 
 ---
 
-### 🚀 [Live Demo](https://minecraft-skin-gallery.netlify.app) ← Click to try it!
+### 🚀 [Live Demo](https://minecraft-skin-gallery.netlify.app)
 
 ---
 
@@ -98,7 +98,7 @@ npm install
 npm run dev
 
 # 4. Open in browser
-open http://localhost:4321/Minecraft-Skin-Gallery
+open http://localhost:4321
 ```
 
 ## 🏭 Production Build
@@ -107,18 +107,6 @@ open http://localhost:4321/Minecraft-Skin-Gallery
 npm run build    # Outputs to dist/
 npm run preview  # Preview the production build locally
 ```
-
-## 📦 Deploy to Netlify
-
-<a href="https://app.netlify.com/start/deploy?repository=https://github.com/veekshith177-bot/Minecraft-Skin-Gallery">
-  <img src="https://www.netlify.com/img/deploy/button.svg" alt="Deploy to Netlify" height="36">
-</a>
-
-Or manually:
-1. Push this repo to GitHub
-2. Connect your repo on [Netlify](https://app.netlify.com)
-3. Build command: `npm run build`
-4. Publish directory: `dist`
 
 ## 📄 License
 
