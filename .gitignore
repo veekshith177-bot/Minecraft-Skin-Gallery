@@ -6,3 +6,6 @@ Thumbs.db
 .idea/
 *.swp
 .env
+
+.astro/
+dist/
