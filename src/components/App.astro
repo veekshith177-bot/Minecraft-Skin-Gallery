@@ -1,0 +1,437 @@
+---
+import { ANIM_OPTIONS } from '../scripts/skinViewer';
+---
+
+<div class="app-wrap">
+  <!-- Animated dirt background overlay -->
+  <div class="dirt-bg"></div>
+
+  <div class="app">
+
+    <!-- Grass Block Header -->
+    <header class="header mc-panel">
+      <div class="header-grass"></div>
+      <div class="header-body">
+        <h1 class="header-title">Skin Gallery</h1>
+        <p class="header-sub">Lookup any Minecraft player's skin</p>
+      </div>
+      <div class="header-dirt"></div>
+    </header>
+
+    <!-- Lookup Bar -->
+    <div class="lookup-row">
+      <div class="lookup-wrap mc-panel-inset">
+        <input type="text" id="input" class="lookup-input" placeholder="Enter username..." spellcheck="false" autocomplete="off" />
+        <button id="lookup-card" class="mc-btn lookup-btn">Search</button>
+      </div>
+    </div>
+
+    <!-- Main layout: Preview + Gallery side by side -->
+    <div class="main-layout">
+
+      <!-- Left: Preview -->
+      <div class="preview-col">
+        <div class="preview-panel mc-panel">
+          <div class="preview-titlebar">
+            <span class="titlebar-text">Skin Preview</span>
+            <div class="titlebar-info">
+              <span id="cape"></span>
+              <span id="status" class="status-text">Ready</span>
+              <div id="spinner" class="pixel-spinner hidden">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+          <div class="preview-body">
+            <div class="preview-slot mc-panel-inset">
+              <canvas id="preview-canvas"></canvas>
+            </div>
+            <div class="preview-arrow">&#9654;</div>
+            <div class="result-slot mc-panel-inset">
+              <span class="result-label" id="name">&mdash;</span>
+            </div>
+          </div>
+          <div class="preview-controls">
+            <div class="ctrl-group">
+              <span class="ctrl-label">Pose</span>
+              <div class="mc-select-wrap">
+                <select id="anim">
+                  {ANIM_OPTIONS.map(a => <option value={a.id}>{a.label}</option>)}
+                </select>
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <span class="ctrl-label">Spin</span>
+              <label class="mc-toggle">
+                <input type="checkbox" id="spin" checked />
+                <span class="mc-toggle-track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Gallery -->
+      <aside class="gallery-col">
+        <div class="gallery-panel mc-panel">
+          <div class="gallery-titlebar">
+            <h2 class="gallery-ttl">Skins</h2>
+            <input type="text" id="search" class="mc-input gallery-search" placeholder="Filter..." spellcheck="false" />
+          </div>
+          <div id="gallery" class="gallery-grid"></div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>Powered by <strong>skinview3d</strong> &middot; PlayerDB &middot; Minotar</span>
+      <a href="https://github.com/veekshith177-bot/Minecraft-Skin-Gallery" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+
+  </div>
+</div>
+
+<style is:global>
+  .app-wrap { position: relative; z-index: 1; }
+
+  .dirt-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px),
+      repeating-conic-gradient(#4a3520 0% 25%, #3d2c1a 0% 50%) 0 0 / 32px 32px;
+    animation: pan 10s linear infinite;
+    opacity: 0.3;
+  }
+  @keyframes pan {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 0 4px, 32px 32px; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── Header ─── */
+  .header { margin-bottom: 20px; }
+  .header-grass {
+    height: 10px;
+    background: repeating-linear-gradient(90deg, var(--grass) 0, var(--grass) 8px, var(--grass-dark) 8px, var(--grass-dark) 10px);
+    border-bottom: 2px solid var(--grass-dark);
+  }
+  .header-body {
+    background: repeating-linear-gradient(90deg, var(--stone-mid) 0, var(--stone-mid) 6px, var(--stone-dark) 6px, var(--stone-dark) 8px);
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .header-title {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 0 #000;
+    color: var(--txt);
+    margin-bottom: 6px;
+  }
+  .header-title::before { content: '\2692 '; font-size: 0.9rem; }
+  .header-title::after { content: ' \2692'; font-size: 0.9rem; }
+  .header-sub {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    color: var(--txt-muted);
+  }
+  .header-dirt {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--dirt) 0, var(--dirt) 6px, var(--dirt-dark) 6px, var(--dirt-dark) 8px);
+  }
+
+  /* ─── Lookup ─── */
+  .lookup-row {
+    max-width: 500px;
+    margin: 0 auto 24px;
+  }
+  .lookup-wrap {
+    display: flex;
+    padding: 4px;
+    gap: 4px;
+    background: var(--surface-inset);
+    border-color: var(--bd-dark) var(--bd-light) var(--bd-light) var(--bd-dark);
+  }
+  .lookup-input {
+    flex: 1;
+    background: #0a0a0a;
+    border: 2px solid;
+    border-color: var(--bd-darkest) var(--stone-mid) var(--stone-mid) var(--bd-darkest);
+    font-family: var(--font-body);
+    font-size: 1.3rem;
+    color: var(--txt);
+    padding: 8px 12px;
+    outline: none;
+  }
+  .lookup-input::placeholder { color: #444; opacity: 0.8; }
+  .lookup-input:focus { border-color: var(--grass) var(--grass-dark) var(--grass-dark) var(--grass); }
+  .lookup-btn { flex-shrink: 0; padding: 8px 18px; font-size: 0.4rem; }
+
+  /* ─── Main layout ─── */
+  .main-layout {
+    display: flex;
+    gap: 16px;
+    flex: 1;
+  }
+  .preview-col { flex: 1; min-width: 0; }
+  .gallery-col { width: 320px; flex-shrink: 0; }
+
+  /* ─── Preview ─── */
+  .preview-panel { }
+  .preview-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: repeating-linear-gradient(90deg, var(--stone-mid) 0, var(--stone-mid) 4px, var(--stone-dark) 4px, var(--stone-dark) 8px);
+    border-bottom: 2px solid var(--bd-dark);
+    color: var(--txt);
+  }
+  .titlebar-text {
+    font-family: var(--font-heading);
+    font-size: 0.4rem;
+    letter-spacing: 1px;
+  }
+  .titlebar-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--txt-muted);
+  }
+  #cape { color: var(--grass-bright); }
+  .pixel-spinner { display: inline-flex; gap: 3px; align-items: center; }
+  .pixel-spinner.hidden { display: none; }
+  .pixel-spinner span {
+    width: 5px; height: 5px;
+    background: var(--txt-yellow);
+    display: inline-block;
+    animation: blink 0.6s steps(1) infinite;
+  }
+  .pixel-spinner span:nth-child(2) { animation-delay: 0.15s; }
+  .pixel-spinner span:nth-child(3) { animation-delay: 0.3s; }
+  .pixel-spinner span:nth-child(4) { animation-delay: 0.45s; }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .preview-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    background: repeating-conic-gradient(var(--surface-inset) 0% 25%, var(--surface) 0% 50%) 0 0 / 12px 12px;
+  }
+  .preview-slot {
+    width: 300px;
+    height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+  #preview-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border: 2px solid;
+    border-color: var(--bd-dark) var(--bd-light) var(--bd-light) var(--bd-dark);
+    background: #0a0a0a;
+  }
+  .preview-arrow {
+    font-size: 1.5rem;
+    color: var(--txt-dark);
+    font-family: var(--font-body);
+  }
+  .result-slot {
+    width: 120px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    background: repeating-conic-gradient(var(--surface-inset) 0% 25%, var(--surface) 0% 50%) 0 0 / 8px 8px;
+  }
+  .result-label {
+    font-family: var(--font-heading);
+    font-size: 0.35rem;
+    color: var(--txt-yellow);
+    letter-spacing: 1px;
+    text-align: center;
+    word-break: break-all;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+  }
+
+  .preview-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 12px;
+    background: var(--stone-mid);
+    border-top: 2px solid var(--bd-dark);
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label {
+    font-family: var(--font-heading);
+    font-size: 0.35rem;
+    color: var(--txt);
+    letter-spacing: 1px;
+  }
+
+  .mc-toggle { display: inline-flex; align-items: center; cursor: pointer; position: relative; }
+  .mc-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .mc-toggle-track {
+    width: 36px; height: 18px;
+    background: #222;
+    border: 2px solid;
+    border-color: var(--bd-dark) var(--bd-light) var(--bd-light) var(--bd-dark);
+    position: relative;
+    transition: background 0.15s;
+  }
+  .mc-toggle-track::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 12px; height: 12px;
+    background: #666;
+    border: 1px solid;
+    border-color: var(--bd-light) var(--bd-dark) var(--bd-dark) var(--bd-light);
+    transition: left 0.15s, background 0.15s;
+  }
+  .mc-toggle input:checked + .mc-toggle-track { background: var(--grass); }
+  .mc-toggle input:checked + .mc-toggle-track::after { left: 19px; background: #ddd; }
+
+  /* ─── Gallery ─── */
+  .gallery-panel { }
+  .gallery-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: repeating-linear-gradient(90deg, var(--stone-mid) 0, var(--stone-mid) 4px, var(--stone-dark) 4px, var(--stone-dark) 8px);
+    border-bottom: 2px solid var(--bd-dark);
+  }
+  .gallery-ttl {
+    font-family: var(--font-heading);
+    font-size: 0.4rem;
+    color: var(--txt);
+    letter-spacing: 1px;
+  }
+  .gallery-search {
+    width: 110px;
+    font-size: 1rem;
+    padding: 4px 8px;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+    max-height: 480px;
+    overflow-y: auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 3px solid;
+    border-color: var(--bd-light) var(--bd-dark) var(--bd-dark) var(--bd-light);
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.1s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .card:hover {
+    transform: translate(-1px, -1px);
+    border-color: var(--grass-bright) var(--grass-dark) var(--grass-dark) var(--grass-bright);
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.5);
+  }
+  .card:active {
+    transform: translate(1px, 1px);
+    border-color: var(--bd-dark) var(--bd-light) var(--bd-light) var(--bd-dark);
+  }
+  .card canvas {
+    width: 110px;
+    height: 140px;
+    display: block;
+    margin: 6px auto;
+    border: 2px solid;
+    border-color: var(--bd-dark) var(--bd-light) var(--bd-light) var(--bd-dark);
+    background: #0a0a0a;
+  }
+  .card-label {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 6px 8px;
+    font-family: var(--font-heading);
+    font-size: 0.3rem;
+    letter-spacing: 1px;
+    color: var(--txt-dark);
+    background: linear-gradient(to bottom, #ddd, #999);
+    border-top: 2px solid var(--bd-dark);
+  }
+  .card:hover .card-label {
+    background: linear-gradient(to bottom, #eee, #aaa);
+    color: #000;
+  }
+
+  /* ─── Footer ─── */
+  .footer {
+    margin-top: 24px;
+    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 1rem;
+    color: #555;
+    border-top: 2px solid #222;
+  }
+  .footer a { color: var(--grass-bright); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 780px) {
+    .main-layout { flex-direction: column; }
+    .gallery-col { width: 100%; }
+    .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); max-height: none; }
+    .card canvas { width: 90px; height: 110px; }
+  }
+  @media (max-width: 600px) {
+    .header-title { font-size: 0.7rem; letter-spacing: 1px; }
+    .header-title::before, .header-title::after { display: none; }
+    .lookup-row { max-width: 100%; }
+    .preview-slot { width: 200px; height: 260px; }
+    #preview-canvas { width: 100%; height: 100%; }
+    .preview-body { flex-direction: column; }
+    .preview-arrow { transform: rotate(90deg); }
+    .preview-controls { flex-direction: column; gap: 10px; }
+    .ctrl-group { width: 100%; justify-content: space-between; }
+    .gallery-search { width: 100%; }
+    .footer { flex-direction: column; text-align: center; }
+  }
+</style>

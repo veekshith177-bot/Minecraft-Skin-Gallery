@@ -1,0 +1,149 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  image-rendering: pixelated;
+}
+
+:root {
+  --font-heading: 'Press Start 2P', monospace;
+  --font-body: 'VT323', monospace;
+
+  --stone-dark: #1a1a1a;
+  --stone-mid: #2d2d2d;
+  --stone: #8b8b8b;
+  --stone-light: #c6c6c6;
+  --surface: #c6c6c6;
+  --surface-inset: #a0a0a0;
+
+  --grass: #5b8731;
+  --grass-bright: #7bb845;
+  --grass-dark: #3d6b1e;
+  --dirt: #6b4c2a;
+  --dirt-dark: #4a3520;
+
+  --wood: #8b6b3a;
+  --wood-light: #a8854a;
+  --wood-dark: #6b4f2a;
+
+  --txt: #fff;
+  --txt-dark: #1a1a1a;
+  --txt-muted: #aaaaaa;
+  --txt-yellow: #ffff55;
+
+  --bd-light: #e0e0e0;
+  --bd-dark: #555;
+  --bd-darkest: #333;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  background: var(--stone-dark);
+  color: var(--txt);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    repeating-conic-gradient(var(--stone-dark) 0% 25%, #161616 0% 50%) 0 0 / 16px 16px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--stone-mid); border-left: 2px solid var(--bd-dark); }
+::-webkit-scrollbar-thumb {
+  background: var(--stone);
+  border: 2px solid var(--bd-dark);
+  border-top-color: var(--bd-light);
+  border-left-color: var(--bd-light);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--stone-light); }
+
+/* ─── Shared Minecraft bevel helpers ─── */
+
+.mc-panel {
+  background: var(--surface);
+  border: 3px solid;
+  border-color: var(--bd-light) var(--bd-dark) var(--bd-dark) var(--bd-light);
+  color: var(--txt-dark);
+}
+
+.mc-panel-inset {
+  background: var(--surface-inset);
+  border: 2px solid;
+  border-color: var(--bd-dark) var(--bd-light) var(--bd-light) var(--bd-dark);
+  color: var(--txt-dark);
+}
+
+.mc-btn {
+  background: repeating-linear-gradient(to bottom, var(--grass) 0, var(--grass) 55%, var(--dirt) 55%, var(--dirt) 100%);
+  border: 2px solid;
+  border-color: rgba(255,255,255,0.25) rgba(0,0,0,0.25) rgba(0,0,0,0.25) rgba(255,255,255,0.25);
+  font-family: var(--font-heading);
+  font-size: 0.45rem;
+  color: var(--txt);
+  cursor: pointer;
+  letter-spacing: 1px;
+  padding: 10px 20px;
+  transition: filter 0.1s;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+}
+.mc-btn:hover { filter: brightness(1.15); }
+.mc-btn:active { filter: brightness(0.8); }
+
+.mc-input {
+  background: #0a0a0a;
+  border: 2px solid;
+  border-color: var(--bd-dark) var(--bd-light) var(--bd-light) var(--bd-dark);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  color: var(--txt);
+  padding: 8px 12px;
+  outline: none;
+}
+.mc-input::placeholder { color: #555; opacity: 0.7; }
+.mc-input:focus {
+  border-color: var(--grass) var(--grass-dark) var(--grass-dark) var(--grass);
+}
+
+.mc-select-wrap {
+  display: inline-flex;
+  position: relative;
+  border: 2px solid;
+  border-color: var(--bd-light) var(--bd-dark) var(--bd-dark) var(--bd-light);
+  background: #0a0a0a;
+}
+.mc-select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 5px 26px 5px 8px;
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+  color: var(--txt);
+  cursor: pointer;
+  min-width: 80px;
+}
+.mc-select-wrap::after {
+  content: '\25BC';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.5rem;
+  color: #888;
+  pointer-events: none;
+}
+.mc-select-wrap select option { background: #222; color: var(--txt); }
